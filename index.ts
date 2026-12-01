@@ -95,13 +95,13 @@ const batchHandler = createToolHandler({
 export default defineToolSet({
   manifest: {
     pluginId: 'acedataFlux',
-    version: '0.2.2',
+    version: '0.2.3',
     name: { en: 'Ace Data Cloud Flux', 'zh-CN': 'Ace Data Cloud Flux 图像' },
     description: {
       en: 'Generate image with Flux through Ace Data Cloud and retrieve the same task.',
       'zh-CN': '通过 Ace Data Cloud Flux 图像生成并查询同一任务。'
     },
-    versionDescription: { en: 'Use product artwork for the plugin icon', 'zh-CN': '使用产品专属图标' },
+    versionDescription: { en: 'Use original FLUX artwork and plain service links', 'zh-CN': '使用原创 FLUX 图标和直接服务链接' },
     author: 'Ace Data Cloud',
     repoUrl: 'https://github.com/AceDataCloud/FluxFastGPT',
     tutorialUrl: 'https://github.com/AceDataCloud/FluxFastGPT#quick-start',
