@@ -42,7 +42,7 @@ const generateHandler = createToolHandler({
 const editHandler = createToolHandler({
   inputSchema: z.object({
     prompt: z.string().trim().min(1).max(10000).meta({ title: 'Edit prompt', isToolParam: true } satisfies InputSchemaMetaType),
-    imageUrl: z.string().url().startsWith('https://').meta({ title: 'Reference image URL' } satisfies InputSchemaMetaType),
+    imageUrl: z.string().url().startsWith('https://').meta({ format: 'uri' }).meta({ title: 'Reference image URL' } satisfies InputSchemaMetaType),
     model: z.string().trim().min(1).max(256).default('flux-kontext-pro').meta({ title: 'Model' } satisfies InputSchemaMetaType),
     size: z.string().trim().min(1).max(256).default('1:1').meta({ title: 'Size' } satisfies InputSchemaMetaType),
     count: z.number().int().min(1).max(60).default(1).meta({ title: 'Count' } satisfies InputSchemaMetaType),
@@ -95,13 +95,13 @@ const batchHandler = createToolHandler({
 export default defineToolSet({
   manifest: {
     pluginId: 'acedataFlux',
-    version: '0.2.3',
+    version: '0.2.4',
     name: { en: 'Ace Data Cloud Flux', 'zh-CN': 'Ace Data Cloud Flux 图像' },
     description: {
       en: 'Generate image with Flux through Ace Data Cloud and retrieve the same task.',
       'zh-CN': '通过 Ace Data Cloud Flux 图像生成并查询同一任务。'
     },
-    versionDescription: { en: 'Use original FLUX artwork and plain service links', 'zh-CN': '使用原创 FLUX 图标和直接服务链接' },
+    versionDescription: { en: 'Update bundled Zod to 4.6.6', 'zh-CN': '升级包内 Zod 至 4.6.6' },
     author: 'Ace Data Cloud',
     repoUrl: 'https://github.com/AceDataCloud/FluxFastGPT',
     tutorialUrl: 'https://github.com/AceDataCloud/FluxFastGPT#quick-start',
