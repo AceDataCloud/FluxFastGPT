@@ -27,29 +27,33 @@ const outputSchema = z.object({
   costCredits: z.number().nullable().meta({ title: 'Reported Credits' } satisfies OutputSchemaMetaType)
 });
 
+const generateInput = z.object({
+  prompt: z.string().trim().min(1).max(10000).meta({ title: 'Prompt', isToolParam: true } satisfies InputSchemaMetaType),
+  model: z.string().trim().min(1).max(256).default('flux-dev').meta({ title: 'Model' } satisfies InputSchemaMetaType),
+  size: z.string().trim().min(1).max(256).default('1024x1024').meta({ title: 'Size' } satisfies InputSchemaMetaType),
+  count: z.number().int().min(1).max(60).default(1).meta({ title: 'Count' } satisfies InputSchemaMetaType),
+});
+
 const generateHandler = createToolHandler({
-  inputSchema: z.object({
-    prompt: z.string().trim().min(1).max(10000).meta({ title: 'Prompt', isToolParam: true } satisfies InputSchemaMetaType),
-    model: z.string().trim().min(1).max(256).default('flux-dev').meta({ title: 'Model' } satisfies InputSchemaMetaType),
-    size: z.string().trim().min(1).max(256).default('1024x1024').meta({ title: 'Size' } satisfies InputSchemaMetaType),
-    count: z.number().int().min(1).max(60).default(1).meta({ title: 'Count' } satisfies InputSchemaMetaType),
-  }),
+  inputSchema: generateInput,
   outputSchema,
   secretSchema,
-  handler: async (input, ctx) => submitGeneration(input, ctx.secrets?.apiKey ?? '')
+  handler: async (input, ctx) => submitGeneration(generateInput.parse(input), ctx.secrets?.apiKey ?? '')
+});
+
+const editInput = z.object({
+  prompt: z.string().trim().min(1).max(10000).meta({ title: 'Edit prompt', isToolParam: true } satisfies InputSchemaMetaType),
+  imageUrl: z.string().url().startsWith('https://').meta({ format: 'uri' }).meta({ title: 'Reference image URL' } satisfies InputSchemaMetaType),
+  model: z.string().trim().min(1).max(256).default('flux-kontext-pro').meta({ title: 'Model' } satisfies InputSchemaMetaType),
+  size: z.string().trim().min(1).max(256).default('1:1').meta({ title: 'Size' } satisfies InputSchemaMetaType),
+  count: z.number().int().min(1).max(60).default(1).meta({ title: 'Count' } satisfies InputSchemaMetaType),
 });
 
 const editHandler = createToolHandler({
-  inputSchema: z.object({
-    prompt: z.string().trim().min(1).max(10000).meta({ title: 'Edit prompt', isToolParam: true } satisfies InputSchemaMetaType),
-    imageUrl: z.string().url().startsWith('https://').meta({ format: 'uri' }).meta({ title: 'Reference image URL' } satisfies InputSchemaMetaType),
-    model: z.string().trim().min(1).max(256).default('flux-kontext-pro').meta({ title: 'Model' } satisfies InputSchemaMetaType),
-    size: z.string().trim().min(1).max(256).default('1:1').meta({ title: 'Size' } satisfies InputSchemaMetaType),
-    count: z.number().int().min(1).max(60).default(1).meta({ title: 'Count' } satisfies InputSchemaMetaType),
-  }),
+  inputSchema: editInput,
   outputSchema,
   secretSchema,
-  handler: async (input, ctx) => submitEdit(input, ctx.secrets?.apiKey ?? '')
+  handler: async (input, ctx) => submitEdit(editInput.parse(input), ctx.secrets?.apiKey ?? '')
 });
 
 const retrieveHandler = createToolHandler({
@@ -95,13 +99,13 @@ const batchHandler = createToolHandler({
 export default defineToolSet({
   manifest: {
     pluginId: 'acedataFlux',
-    version: '0.2.4',
+    version: '0.2.5',
     name: { en: 'Ace Data Cloud Flux', 'zh-CN': 'Ace Data Cloud Flux 图像' },
     description: {
       en: 'Generate image with Flux through Ace Data Cloud and retrieve the same task.',
       'zh-CN': '通过 Ace Data Cloud Flux 图像生成并查询同一任务。'
     },
-    versionDescription: { en: 'Update bundled Zod to 4.6.6', 'zh-CN': '升级包内 Zod 至 4.6.6' },
+    versionDescription: { en: 'Honor generation and edit defaults in the FastGPT host', 'zh-CN': '兼容 FastGPT 宿主的生成与编辑默认值' },
     author: 'Ace Data Cloud',
     repoUrl: 'https://github.com/AceDataCloud/FluxFastGPT',
     tutorialUrl: 'https://github.com/AceDataCloud/FluxFastGPT#quick-start',
